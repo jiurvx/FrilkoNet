@@ -1,0 +1,43 @@
+name: Build Windows Portable
+
+on:
+  push:
+    tags:
+      - 'v*' # Сборка запустится автоматически, когда вы создадите тег (например, v0.2.1)
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest # Облачная машина на Windows
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        run: npm install
+
+      - name: Build Tauri app
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: 'FrilkoNet ${{ github.ref_name }}'
+          releaseDraft: true
+          prerelease: false
+
+      # Загружаем чистый портативный .exe (без установщика) в тот же релиз
+      - name: Upload Portable EXE
+        uses: softprops/action-gh-release@v2
+        with:
+          files: src-tauri/target/release/frilkonet.exe
