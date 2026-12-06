@@ -1,50 +1,105 @@
 import { useState } from "react";
-import reactLogo from "./assets/react.svg";
 import { invoke } from "@tauri-apps/api/core";
-import "./App.css";
 
 function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+  // Храним текст из адресной строки в памяти компонента
+  const [url, setUrl] = useState("https://google.com");
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
+  // 1. Функция для перехода по адресу из строки
+  async function handleNavigate(e: React.FormEvent) {
+    e.preventDefault(); // Не даём самой панели toolbar перезагрузиться при отправке формы
+    try {
+      await invoke("navigate", { url }); // Вызываем функцию navigate в Rust
+    } catch (error) {
+      console.error("Ошибка перехода:", error);
+    }
   }
 
+  // 2. Функция для кнопки "Обновить"
+  async function handleReload() {
+    try {
+      await invoke("reload"); // Вызываем функцию reload в Rust (аргументы не нужны)
+    } catch (error) {
+      console.error("Ошибка перезагрузки:", error);
+    }
+  }
+
+  // 3. Функция для кнопки "Домой"
+  async function handleHome() {
+    const homeUrl = "https://google.com";
+    setUrl(homeUrl); // Обновляем текст в адресной строке, чтобы он совпадал с домашней страницей
+    try {
+      await invoke("home"); // Вызываем функцию home в Rust
+    } catch (error) {
+      console.error("Ошибка перехода домой:", error);
+    }
+  }
+
+  // Общие стили для кнопок навигации, чтобы не дублировать код
+  const navButtonStyle: React.CSSProperties = {
+    padding: "8px 12px",
+    fontSize: "16px",
+    borderRadius: "6px",
+    border: "1px solid #444",
+    backgroundColor: "#2d2d2d",
+    color: "#fff",
+    cursor: "pointer",
+  };
+
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
+    <form
+      onSubmit={handleNavigate}
+      style={{
+        display: "flex",
+        gap: "8px",
+        padding: "16px",
+        backgroundColor: "#1e1e1e",
+        height: "100vh",
+        boxSizing: "border-box",
+        alignItems: "center",
+      }}
+    >
+      {/* ВАЖНО: type="button" нужен, чтобы клик по этим кнопкам не отправлял форму (не вызывал handleNavigate) */}
+      <button type="button" onClick={handleReload} style={navButtonStyle} title="Обновить страницу">
+        ↻
+      </button>
 
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
+      <button type="button" onClick={handleHome} style={navButtonStyle} title="Домашняя страница">
+        🏠
+      </button>
 
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
+      <input
+        type="text"
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        placeholder="Введите адрес сайта..."
+        style={{
+          flex: 1,
+          padding: "8px 12px",
+          fontSize: "14px",
+          borderRadius: "6px",
+          border: "1px solid #444",
+          backgroundColor: "#2d2d2d",
+          color: "#fff",
+        }}
+      />
+
+      {/* У этой кнопки type="submit", поэтому она срабатывает и по клику, и по нажатию Enter в поле ввода */}
+      <button
+        type="submit"
+        style={{
+          padding: "8px 16px",
+          fontSize: "14px",
+          borderRadius: "6px",
+          border: "none",
+          backgroundColor: "#0078d4",
+          color: "#fff",
+          cursor: "pointer",
         }}
       >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
-    </main>
+        Перейти
+      </button>
+    </form>
   );
 }
 

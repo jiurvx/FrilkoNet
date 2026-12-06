@@ -10,6 +10,21 @@ fn navigate(app: tauri::AppHandle, url: String) -> Result<(), String> {
     }
     Ok(())
 }
+#[tauri::command]
+fn home(app: tauri::AppHandle) -> Result<(), String> {
+    if let Some(webview) = app.get_webview("content") {
+        webview.navigate("https://google.com".parse().unwrap()).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn reload(app: tauri::AppHandle) -> Result<(), String> {
+    if let Some(webview) = app.get_webview("content") {
+        webview.reload().map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -30,7 +45,7 @@ pub fn run() {
             Ok(())
         })
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![navigate])
+        .invoke_handler(tauri::generate_handler![navigate, reload, home])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

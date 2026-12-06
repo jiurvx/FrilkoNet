@@ -10,13 +10,7 @@
     "frontendDist": "../dist"
   },
   "app": {
-    "windows": [
-      {
-        "title": "frilkonet",
-        "width": 1600,
-        "height": 900
-      }
-    ],
+    "windows": [],
     "security": {
       "csp": null
     }
